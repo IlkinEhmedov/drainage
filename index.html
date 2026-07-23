@@ -376,70 +376,70 @@
             </div>
             <div class="gallery-grid" id="galleryGrid">
                 <div class="g-item">
-                    <video src="./videos/1.mp4" muted loop playsinline></video>
+                    <video data-src="./videos/1.mp4" muted loop playsinline preload="none"></video>
                     <div class="g-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
                             <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
                         </svg></div>
                 </div>
                 <div class="g-item">
-                    <video src="./videos/2.mp4" muted loop playsinline></video>
+                    <video data-src="./videos/2.mp4" muted loop playsinline preload="none"></video>
                     <div class="g-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
                             <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
                         </svg></div>
                 </div>
                 <div class="g-item">
-                    <video src="./videos/3.mp4" muted loop playsinline></video>
+                    <video data-src="./videos/3.mp4" muted loop playsinline preload="none"></video>
                     <div class="g-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
                             <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
                         </svg></div>
                 </div>
                 <div class="g-item">
-                    <video src="./videos/4.mp4" muted loop playsinline></video>
+                    <video data-src="./videos/4.mp4" muted loop playsinline preload="none"></video>
                     <div class="g-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
                             <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
                         </svg></div>
                 </div>
                 <div class="g-item">
-                    <video src="./videos/5.mp4" muted loop playsinline></video>
+                    <video data-src="./videos/5.mp4" muted loop playsinline preload="none"></video>
                     <div class="g-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
                             <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
                         </svg></div>
                 </div>
                 <div class="g-item">
-                    <video src="./videos/6.mp4" muted loop playsinline></video>
+                    <video data-src="./videos/6.mp4" muted loop playsinline preload="none"></video>
                     <div class="g-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
                             <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
                         </svg></div>
                 </div>
                 <div class="g-item">
-                    <video src="./videos/7.mp4" muted loop playsinline></video>
+                    <video data-src="./videos/7.mp4" muted loop playsinline preload="none"></video>
                     <div class="g-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
                             <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
                         </svg></div>
                 </div>
                 <div class="g-item">
-                    <video src="./videos/8.mp4" muted loop playsinline></video>
+                    <video data-src="./videos/8.mp4" muted loop playsinline preload="none"></video>
                     <div class="g-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
                             <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
                         </svg></div>
                 </div>
                 <div class="g-item">
-                    <video src="./videos/9.mp4" muted loop playsinline></video>
+                    <video data-src="./videos/9.mp4" muted loop playsinline preload="none"></video>
                     <div class="g-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
                             <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
                         </svg></div>
                 </div>
                 <div class="g-item">
-                    <video src="./videos/10.mp4" muted loop playsinline></video>
+                    <video data-src="./videos/10.mp4" muted loop playsinline preload="none"></video>
                     <div class="g-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
                             <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
@@ -720,6 +720,40 @@
             form.style.display = 'none';
             success.classList.add('show');
         });
+
+        const lazyVideos = document.querySelectorAll("video[data-src]");
+
+        const vObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+
+                const video = entry.target;
+
+                video.src = video.dataset.src;
+                video.load();
+
+                const showFirstFrame = () => {
+                    video.play()
+                        .then(() => {
+                            video.pause();
+                            video.currentTime = 0;
+                        })
+                        .catch(() => { });
+                };
+
+                if (video.readyState >= 2) {
+                    showFirstFrame();
+                } else {
+                    video.addEventListener("loadeddata", showFirstFrame, { once: true });
+                }
+
+                vObserver.unobserve(video);
+            });
+        }, {
+            rootMargin: "200px"
+        });
+
+        lazyVideos.forEach(video => vObserver.observe(video));
     </script>
 </body>
 
